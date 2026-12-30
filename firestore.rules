@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/tasks/{taskId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function validTask(data) {
+        return data.keys().hasOnly([
+            'text', 'description', 'completed', 'archived', 'priority',
+            'dueDate', 'dueTime', 'repeat', 'subtasks', 'myDay', 'order',
+            'completedAt', 'seriesId', 'createdAt', 'updatedAt'
+          ])
+          && data.keys().hasAll([
+            'text', 'description', 'completed', 'archived', 'priority',
+            'dueDate', 'dueTime', 'repeat', 'subtasks', 'myDay', 'order',
+            'completedAt', 'seriesId', 'createdAt', 'updatedAt'
+          ])
+          && data.text is string
+          && data.text.size() > 0
+          && data.text.size() <= 160
+          && data.description is string
+          && data.description.size() <= 2000
+          && data.completed is bool
+          && data.archived is bool
+          && data.priority in ['low', 'normal', 'high']
+          && data.dueDate is string
+          && data.dueDate.size() <= 10
+          && data.dueTime is string
+          && data.dueTime.size() <= 5
+          && data.repeat in ['none', 'daily', 'weekly', 'monthly']
+          && data.subtasks is list
+          && data.subtasks.size() <= 50
+          && data.myDay is bool
+          && data.order is int
+          && data.completedAt is int
+          && data.seriesId is string
+          && data.seriesId.size() <= 100
+          && data.createdAt is int
+          && data.updatedAt is timestamp;
+      }
+
+      allow read: if isOwner();
+      allow create, update: if isOwner() && validTask(request.resource.data);
+      allow delete: if isOwner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

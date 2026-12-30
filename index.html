@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f7fa" />
+    <meta
+      name="description"
+      content="A simple, focused place to plan your day and keep track of what matters."
+    />
+    <title>Daylight — Your daily tasks</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Task navigation">
+        <a class="brand" href="#" aria-label="Daylight home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3v2.2M12 18.8V21M3 12h2.2m13.6 0H21M5.64 5.64l1.56 1.56m9.6 9.6 1.56 1.56m0-12.72L16.8 7.2m-9.6 9.6-1.56 1.56" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="4.25" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <span>daylight<span class="brand-period">.</span></span>
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="filter-nav" aria-label="Task filters">
+          <button class="nav-item" data-filter="today" type="button">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 9h16m4 0h0"/></svg></span>
+            <span>Today</span>
+            <span class="nav-count" id="today-count">0</span>
+          </button>
+          <button class="nav-item" data-filter="upcoming" type="button">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.34-5.66L4 8.5M4 4v4.5h4.5M12 8v4l3 2"/></svg></span>
+            <span>Upcoming</span>
+            <span class="nav-count" id="upcoming-count">0</span>
+          </button>
+          <button class="nav-item" data-filter="overdue" type="button">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span>
+            <span>Overdue</span>
+            <span class="nav-count" id="overdue-count">0</span>
+          </button>
+          <button class="nav-item" data-filter="myday" type="button">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="4"/></svg></span>
+            <span>My Day</span>
+            <span class="nav-count" id="myday-count">0</span>
+          </button>
+          <button class="nav-item" data-filter="calendar" type="button">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10h16M8 14h2m4 0h2"/></svg></span>
+            <span>Calendar</span>
+          </button>
+          <button class="nav-item is-active" data-filter="all" type="button">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+            </span>
+            <span>All tasks</span>
+            <span class="nav-count" id="all-count">0</span>
+          </button>
+          <button class="nav-item" data-filter="active" type="button">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>
+            </span>
+            <span>In progress</span>
+            <span class="nav-count" id="active-count">0</span>
+          </button>
+          <button class="nav-item" data-filter="completed" type="button">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg>
+            </span>
+            <span>Completed</span>
+            <span class="nav-count" id="completed-count">0</span>
+          </button>
+          <button class="nav-item" data-filter="archived" type="button">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16v13H4zM3 4h18v3H3zM9 11h6"/></svg>
+            </span>
+            <span>Archived</span>
+            <span class="nav-count" id="archived-count">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-note">
+            <span class="note-sparkle" aria-hidden="true">✦</span>
+            <p>A little progress<br />each day adds up.</p>
+            <span class="note-caption">YOU'VE GOT THIS</span>
+          </div>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+            <span class="theme-icon" id="theme-icon" aria-hidden="true">☾</span>
+            <span id="theme-label">Dark theme</span>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </button>
+          <button class="appearance-open" id="appearance-open" type="button">
+            <span class="appearance-open-icon" aria-hidden="true">✦</span>
+            <span>Customize appearance</span>
+            <span aria-hidden="true">›</span>
+          </button>
+          <div class="profile-area">
+            <div class="profile-menu" id="profile-menu" hidden>
+              <button type="button" id="account-settings">Account settings</button>
+              <button type="button" id="logout-button">Log out</button>
+            </div>
+            <button class="profile" id="profile-button" type="button" aria-expanded="false" aria-haspopup="true">
+              <span class="avatar" id="profile-avatar" aria-hidden="true">Y</span>
+              <span class="profile-copy">
+                <strong id="profile-name">Your workspace</strong>
+                  <span id="profile-email">Sign in to sync</span>
+              </span>
+              <span class="profile-dots" aria-hidden="true">···</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="main-panel" aria-labelledby="page-title">
+        <header class="topbar">
+          <div class="breadcrumb"><button class="workspace-home" id="workspace-home" type="button">Workspace</button><span class="breadcrumb-slash">/</span><strong id="current-filter-label">All tasks</strong></div>
+          <div class="today-chip">
+            <span class="sync-status" id="sync-status" data-state="pending" aria-label="Cloud sync: Connecting">Connecting</span>
+            <span class="calendar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10h16"/></svg>
+            </span>
+            <span id="today-label"></span>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="welcome">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL SPACE</p>
+              <h1 id="page-title">Make today <span>count.</span></h1>
+              <p class="welcome-copy">One step at a time. You've got this.</p>
+            </div>
+            <div class="date-illustration" aria-hidden="true">
+              <span class="sun-orbit"></span>
+              <span class="sun-core"></span>
+              <span class="sun-ray ray-one"></span><span class="sun-ray ray-two"></span>
+              <span class="sun-ray ray-three"></span><span class="sun-ray ray-four"></span>
+            </div>
+          </section>
+
+          <section class="progress-card" aria-label="Daily progress">
+            <div class="progress-copy">
+              <div class="progress-heading">
+                <span class="progress-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6"/></svg>
+                </span>
+                <strong>Daily progress</strong>
+                <span class="progress-message" id="progress-message">A fresh start is a good start.</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+                <span class="progress-fill" id="progress-fill"></span>
+              </div>
+            </div>
+            <div class="progress-stats">
+              <strong id="progress-number">0<span>/0</span></strong>
+              <span>tasks done</span>
+            </div>
+          </section>
+
+          <section class="stats-row" aria-label="Productivity statistics">
+            <article class="stat-card stat-today">
+              <span class="stat-icon" aria-hidden="true">◷</span>
+              <div><strong id="stat-due-today">0</strong><span>Due today</span></div>
+            </article>
+            <article class="stat-card stat-week">
+              <span class="stat-icon" aria-hidden="true">↗</span>
+              <div><strong id="stat-week-done">0</strong><span>Done this week</span></div>
+            </article>
+            <article class="stat-card stat-month">
+              <span class="stat-icon" aria-hidden="true">✦</span>
+              <div><strong id="stat-month-done">0</strong><span>Done this month</span></div>
+            </article>
+          </section>
+
+          <section class="task-section" aria-labelledby="task-heading">
+            <div class="section-heading">
+              <div>
+                <h2 id="task-heading">Your tasks <span id="visible-count">0</span></h2>
+                <p id="section-subtitle">Keep your day moving forward</p>
+              </div>
+              <button class="clear-button" id="clear-completed" type="button" hidden>Clear completed</button>
+            </div>
+
+            <form class="task-form" id="task-form">
+              <label class="sr-only" for="task-input">Add a task</label>
+              <span class="input-plus" aria-hidden="true">+</span>
+              <input
+                id="task-input"
+                name="task"
+                type="text"
+                maxlength="160"
+                placeholder="What needs to get done?"
+                autocomplete="off"
+                required
+              />
+              <label class="sr-only" for="task-description">Task description</label>
+              <textarea id="task-description" class="task-description-input" maxlength="2000" placeholder="Add a description (optional)" rows="1"></textarea>
+              <label class="sr-only" for="task-priority">Task priority</label>
+              <select id="task-priority" class="task-option" aria-label="Task priority">
+                <option value="normal">Medium</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+              </select>
+              <label class="sr-only" for="task-due">Due date</label>
+              <input id="task-due" class="task-due" type="date" aria-label="Due date (optional)" title="Optional due date" />
+              <label class="sr-only" for="task-time">Due time</label>
+              <input id="task-time" class="task-due task-time" type="time" aria-label="Due time (optional)" title="Optional due time" />
+              <label class="sr-only" for="task-repeat">Repeat task</label>
+              <select id="task-repeat" class="task-option repeat-option" aria-label="Repeat task">
+                <option value="none">No repeat</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+              <button class="add-button" type="submit"><span>Add task</span><span aria-hidden="true">↗</span></button>
+            </form>
+
+            <section class="calendar-panel" id="calendar-panel" aria-label="Task calendar" hidden>
+              <div class="calendar-heading">
+                <div><h3 id="calendar-month-label"></h3><p>Choose a day to see its tasks</p></div>
+                <div class="calendar-controls">
+                  <button type="button" id="calendar-prev" aria-label="Previous month">‹</button>
+                  <button type="button" id="calendar-next" aria-label="Next month">›</button>
+                </div>
+              </div>
+              <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+              <div class="calendar-grid" id="calendar-grid"></div>
+              <p class="calendar-selection" id="calendar-selection"></p>
+            </section>
+
+            <div class="bulk-toolbar" id="bulk-toolbar" hidden>
+              <span><strong id="selected-count">0</strong> selected</span>
+              <button type="button" id="bulk-complete">Complete</button>
+              <button type="button" id="bulk-delete" class="bulk-delete">Delete</button>
+              <button type="button" id="clear-selection" class="bulk-clear">Clear selection</button>
+            </div>
+            <div class="task-loading" id="task-loading" hidden><span class="spinner" aria-hidden="true"></span> Loading your tasks…</div>
+            <ul class="task-list" id="task-list" aria-live="polite"></ul>
+            <div class="empty-state" id="empty-state">
+              <span class="empty-illustration" aria-hidden="true">✦</span>
+              <h3 id="empty-title">Your day is a blank canvas</h3>
+              <p id="empty-copy">Add your first task above and make it a great one.</p>
+              <button type="button" id="empty-add-task">Create a task</button>
+            </div>
+            <p class="keyboard-hint"><kbd>Enter</kbd> to add a task <span>·</span> Drag tasks to reorder <span>·</span> Your tasks sync securely</p>
+          </section>
+          <footer class="footer"><span>Made for a more mindful day</span><span class="footer-heart" aria-hidden="true">♥</span></footer>
+        </div>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-message"></span><button id="toast-action" type="button" hidden></button></div>
+    <div class="modal-backdrop" id="auth-backdrop" hidden>
+      <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div class="auth-brand"><span class="brand-mark" aria-hidden="true">☼</span><span>daylight<span class="brand-period">.</span></span></div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL SPACE</p>
+        <h2 id="auth-title">Create your account</h2>
+        <p class="auth-description" id="auth-description">Create an account to sync your tasks securely across devices.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Account action">
+          <button class="auth-tab is-active" id="signup-tab" type="button" role="tab" aria-selected="true" data-auth-mode="signup">Create account</button>
+          <button class="auth-tab" id="login-tab" type="button" role="tab" aria-selected="false" data-auth-mode="login">Log in</button>
+        </div>
+        <form id="auth-form">
+          <label class="auth-field" id="name-field">
+            <span>Your name</span>
+            <input id="auth-name" name="name" type="text" maxlength="50" autocomplete="name" placeholder="e.g. Alex Morgan" />
+          </label>
+          <label class="auth-field">
+            <span>Email address</span>
+            <input id="auth-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required />
+          </label>
+          <label class="auth-field">
+            <span>Password</span>
+            <input id="auth-password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required />
+          </label>
+          <label class="auth-field" id="confirm-password-field">
+            <span>Confirm password</span>
+            <input id="auth-confirm-password" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Enter your password again" required />
+          </label>
+          <button class="forgot-password" id="forgot-password" type="button">Forgot password?</button>
+          <button class="text-button" id="auth-back-to-login" type="button" hidden>← Back to log in</button>
+          <p class="auth-error" id="auth-error" role="alert"></p>
+          <button class="auth-submit" id="auth-submit" type="submit">Create account</button>
+        </form>
+        <p class="local-account-note" id="auth-note">Your account and tasks sync securely with Firebase.</p>
+      </section>
+    </div>
+    <div class="modal-backdrop" id="account-backdrop" hidden>
+      <section class="auth-modal account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
+        <button class="modal-close" id="account-close" type="button" aria-label="Close account settings">×</button>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR ACCOUNT</p>
+        <h2 id="account-title">Workspace settings</h2>
+        <p class="auth-description">Update the name shown in your personal workspace.</p>
+        <form id="account-form">
+          <label class="auth-field">
+            <span>Display name</span>
+            <input id="account-name" name="name" type="text" maxlength="50" required />
+          </label>
+          <label class="auth-field">
+            <span>Email address</span>
+            <input id="account-email" type="email" disabled />
+          </label>
+          <p class="auth-error" id="account-error" role="alert"></p>
+          <button class="auth-submit" type="submit">Save changes</button>
+        </form>
+      </section>
+    </div>
+    <div class="modal-backdrop" id="task-editor-backdrop" hidden>
+      <section class="auth-modal task-editor-modal" role="dialog" aria-modal="true" aria-labelledby="task-editor-title">
+        <button class="modal-close" id="task-editor-close" type="button" aria-label="Close task editor">×</button>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> TASK DETAILS</p>
+        <h2 id="task-editor-title">Edit task</h2>
+        <form id="task-editor-form">
+          <label class="auth-field"><span>Task name</span><input id="edit-task-title" maxlength="160" required /></label>
+          <label class="auth-field"><span>Description</span><textarea id="edit-task-description" maxlength="2000" rows="3" placeholder="Add details, links, or notes"></textarea></label>
+          <div class="editor-fields">
+            <label class="auth-field"><span>Priority</span><select id="edit-task-priority"><option value="high">High</option><option value="normal">Medium</option><option value="low">Low</option></select></label>
+            <label class="auth-field"><span>Due date</span><input id="edit-task-due" type="date" /></label>
+            <label class="auth-field"><span>Due time (optional)</span><input id="edit-task-time" type="time" /></label>
+            <label class="auth-field"><span>Repeat</span><select id="edit-task-repeat"><option value="none">No repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+          </div>
+          <div class="editor-subtasks">
+            <div class="editor-subtasks-heading"><strong>Subtasks</strong><span id="editor-subtask-count">0/0</span></div>
+            <ul id="editor-subtask-list"></ul>
+            <div class="subtask-add-row"><input id="new-subtask-input" maxlength="120" placeholder="Add a subtask" /><button id="add-subtask-button" type="button">Add</button></div>
+          </div>
+          <p class="auth-error" id="task-editor-error" role="alert"></p>
+          <button class="auth-submit" id="task-editor-save" type="submit">Save task</button>
+        </form>
+      </section>
+    </div>
+    <div class="modal-backdrop" id="confirm-backdrop" hidden>
+      <section class="auth-modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <span class="confirm-icon" aria-hidden="true">!</span>
+        <h2 id="confirm-title">Delete task?</h2>
+        <p class="auth-description" id="confirm-description">This task will be deleted. You can undo this for a short time.</p>
+        <div class="confirm-actions"><button type="button" id="confirm-cancel">Cancel</button><button type="button" id="confirm-accept">Delete task</button></div>
+      </section>
+    </div>
+    <div class="modal-backdrop" id="appearance-backdrop" hidden>
+      <section class="auth-modal appearance-modal" role="dialog" aria-modal="true" aria-labelledby="appearance-title">
+        <button class="modal-close" id="appearance-close" type="button" aria-label="Close appearance settings">×</button>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> PERSONALIZE DAYLIGHT</p>
+        <h2 id="appearance-title">Make it yours</h2>
+        <p class="auth-description">Choose a look that feels good to work in. Your appearance is saved on this device.</p>
+        <div class="appearance-section">
+          <div class="appearance-section-heading"><strong>Color mode</strong><span>Set the app brightness</span></div>
+          <div class="mode-picker">
+            <button type="button" class="mode-choice" id="appearance-light" data-mode="light"><span aria-hidden="true">☀</span> Light</button>
+            <button type="button" class="mode-choice" id="appearance-dark" data-mode="dark"><span aria-hidden="true">☾</span> Dark</button>
+          </div>
+        </div>
+        <div class="appearance-section">
+          <div class="appearance-section-heading"><strong>Accent color</strong><span>Pick your highlight</span></div>
+          <div class="accent-picker" role="group" aria-label="Accent color">
+            <button class="accent-choice accent-violet" data-accent="violet" type="button" aria-label="Violet accent"></button>
+            <button class="accent-choice accent-ocean" data-accent="ocean" type="button" aria-label="Ocean accent"></button>
+            <button class="accent-choice accent-rose" data-accent="rose" type="button" aria-label="Rose accent"></button>
+            <button class="accent-choice accent-mint" data-accent="mint" type="button" aria-label="Mint accent"></button>
+            <button class="accent-choice accent-amber" data-accent="amber" type="button" aria-label="Amber accent"></button>
+          </div>
+        </div>
+        <div class="appearance-section">
+          <div class="appearance-section-heading"><strong>Wallpaper</strong><span>Pick a background or add your own photo</span></div>
+          <div class="wallpaper-picker" role="group" aria-label="Wallpaper">
+            <button type="button" class="wallpaper-choice wallpaper-none" data-wallpaper="none"><span>Plain</span></button>
+            <button type="button" class="wallpaper-choice wallpaper-lavender" data-wallpaper="lavender"><span>Lavender</span></button>
+            <button type="button" class="wallpaper-choice wallpaper-sunset" data-wallpaper="sunset"><span>Sunset</span></button>
+            <button type="button" class="wallpaper-choice wallpaper-ocean" data-wallpaper="ocean"><span>Ocean</span></button>
+            <button type="button" class="wallpaper-choice wallpaper-meadow" data-wallpaper="meadow"><span>Meadow</span></button>
+            <button type="button" class="wallpaper-choice wallpaper-custom" data-wallpaper="custom" id="wallpaper-custom-choice" hidden><span>My photo</span></button>
+          </div>
+          <div class="wallpaper-upload-row">
+            <button type="button" class="wallpaper-upload" id="wallpaper-upload-button"><span aria-hidden="true">↑</span> Upload a wallpaper</button>
+            <input id="wallpaper-file" class="wallpaper-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-hidden="true" tabindex="-1" />
+            <button type="button" id="wallpaper-remove" class="wallpaper-remove">Remove wallpaper</button>
+          </div>
+          <p class="wallpaper-status" id="wallpaper-status" role="status">Personal wallpapers stay on this device. Images up to 10 MB.</p>
+        </div>
+        <button class="auth-submit appearance-done" id="appearance-done" type="button">Done</button>
+      </section>
+    </div>
+  </body>
+</html>
