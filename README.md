@@ -54,7 +54,10 @@ subtasks, daily/weekly/monthly recurrence, My Day planning, archive/restore,
 completion, editing, confirmed deletion with an 8-second Undo, bulk selection,
 and drag-to-reorder in All tasks. The dashboard includes Today, Upcoming,
 Overdue, Completed, a month calendar, and daily/weekly/monthly completion
-counts. Dates and times are entered and displayed in the device's local time.
+counts. The overview includes a task-based seven-day activity chart, a live
+three-dimensional local clock with pointer tilt and 12/24-hour formatting, and
+an editable preview of the next scheduled tasks. Dates and times are entered
+and displayed in the device's local time.
 Recurring tasks keep the completed occurrence and create the next one when
 completed. Browser/email deadline reminders, projects/tags, and Kanban are not
 included in this core phase.

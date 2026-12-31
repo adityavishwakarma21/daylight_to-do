@@ -26,6 +26,7 @@ const THEME_KEY = "daylight-theme-v1";
 const APPEARANCE_KEY = "daylight-appearance-v1";
 const WALLPAPER_DATABASE = "daylight-wallpaper-v1";
 const WALLPAPER_STORE = "wallpapers";
+const CLOCK_FORMAT_KEY = "daylight-clock-format-v1";
 const wallpaperPresets = {
   lavender: "radial-gradient(ellipse at 70% 22%, #fff8ff 0 8%, transparent 40%), linear-gradient(135deg, #9e8dd2, #d6c9ed 55%, #f2d8e6)",
   sunset: "radial-gradient(circle at 62% 35%, #ffe6aa 0 13%, transparent 14%), linear-gradient(155deg, #684e8d, #dc8c8a 55%, #f5c99b)",
@@ -88,6 +89,7 @@ let firebaseApp = null;
 let auth = null;
 let db = null;
 let authReady = false;
+let clockUses24Hour = false;
 let migrationAttempted = new Set();
 let appearancePrefs = { accent: "violet", wallpaper: "none" };
 let wallpaperObjectUrl = null;
@@ -811,6 +813,143 @@ function updateProgress() {
         : "One small step at a time.";
 }
 
+function startOfLocalDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function renderDashboard() {
+  const dashboard = document.querySelector("#dashboard-grid");
+  dashboard.hidden = !["all", "today", "myday"].includes(activeFilter);
+
+  const chart = document.querySelector("#week-chart");
+  const today = startOfLocalDay(new Date());
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - (6 - index));
+    const nextDay = new Date(date);
+    nextDay.setDate(date.getDate() + 1);
+    const key = localDateKey(date);
+    const planned = tasks.filter((task) => {
+      if (task.archived) return false;
+      if (task.dueDate) return task.dueDate === key;
+      return localDateKey(new Date(task.createdAt)) === key;
+    }).length;
+    const completed = tasks.filter((task) => {
+      if (!task.completed || task.archived) return false;
+      const completedAt = task.completedAt || task.createdAt;
+      return completedAt >= date.getTime() && completedAt < nextDay.getTime();
+    }).length;
+    return { date, planned, completed };
+  });
+  const maxCount = Math.max(1, ...days.flatMap(({ planned, completed }) => [planned, completed]));
+  chart.replaceChildren(...days.map(({ date, planned, completed }) => {
+    const day = document.createElement("div");
+    day.className = "week-day";
+    if (localDateKey(date) === localDateKey(today)) day.classList.add("is-today");
+    day.setAttribute("aria-label", `${new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(date)}: ${planned} planned, ${completed} completed`);
+
+    const values = document.createElement("div");
+    values.className = "week-day-bars";
+    const plannedBar = document.createElement("span");
+    plannedBar.className = "week-bar week-bar-planned";
+    plannedBar.style.height = `${Math.max(4, planned / maxCount * 58)}px`;
+    const completedBar = document.createElement("span");
+    completedBar.className = "week-bar week-bar-completed";
+    completedBar.style.height = `${Math.max(4, completed / maxCount * 58)}px`;
+    values.append(plannedBar, completedBar);
+
+    const label = document.createElement("span");
+    label.className = "week-day-label";
+    label.textContent = new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date);
+    day.append(values, label);
+    return day;
+  }));
+  chart.setAttribute("aria-label", days.map(({ date, planned, completed }) =>
+    `${new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(date)}: ${planned} planned and ${completed} completed`
+  ).join(". "));
+  const completedThisWeek = days.reduce((sum, day) => sum + day.completed, 0);
+  document.querySelector("#week-summary").textContent = completedThisWeek
+    ? `${completedThisWeek} ${completedThisWeek === 1 ? "task" : "tasks"} completed this week`
+    : "Your progress will show here";
+
+  const upcoming = tasks
+    .filter((task) => !task.archived && !task.completed && task.dueDate >= localDateKey(today))
+    .sort((left, right) => left.dueDate.localeCompare(right.dueDate) || left.dueTime.localeCompare(right.dueTime))
+    .slice(0, 3);
+  const upcomingList = document.querySelector("#upcoming-preview-list");
+  document.querySelector("#upcoming-preview-count").textContent =
+    `${upcoming.length} ${upcoming.length === 1 ? "task" : "tasks"}`;
+  if (!upcoming.length) {
+    const empty = document.createElement("p");
+    empty.className = "upcoming-empty";
+    empty.textContent = tasksLoading ? "Loading your next tasks…" : "No scheduled tasks coming up. Your calendar is clear.";
+    upcomingList.replaceChildren(empty);
+    return;
+  }
+  upcomingList.replaceChildren(...upcoming.map((task) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "upcoming-preview-item";
+    item.dataset.taskId = task.id;
+    item.setAttribute("aria-label", `Edit ${task.text}`);
+
+    const marker = document.createElement("span");
+    marker.className = `upcoming-marker priority-${task.priority}`;
+    marker.setAttribute("aria-hidden", "true");
+    const details = document.createElement("span");
+    details.className = "upcoming-preview-details";
+    const title = document.createElement("strong");
+    title.textContent = task.text;
+    const due = document.createElement("span");
+    const dueDate = new Date(`${task.dueDate}T12:00:00`);
+    const dateLabel = task.dueDate === localDateKey(today)
+      ? "Today"
+      : new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(dueDate);
+    due.textContent = `${dateLabel}${task.dueTime ? ` · ${task.dueTime}` : ""}`;
+    details.append(title, due);
+    const arrow = document.createElement("span");
+    arrow.className = "upcoming-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "›";
+    item.append(marker, details, arrow);
+    return item;
+  }));
+}
+
+function updateLiveClock() {
+  const now = new Date();
+  const hourHand = document.querySelector("#clock-hour-hand");
+  const minuteHand = document.querySelector("#clock-minute-hand");
+  const secondHand = document.querySelector("#clock-second-hand");
+  if (!hourHand || !minuteHand || !secondHand) return;
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const seconds = now.getSeconds();
+  hourHand.setAttribute("transform", `rotate(${(hours % 12) * 30 + minutes * 0.5} 60 60)`);
+  minuteHand.setAttribute("transform", `rotate(${minutes * 6 + seconds * 0.1} 60 60)`);
+  secondHand.setAttribute("transform", `rotate(${seconds * 6} 60 60)`);
+  document.querySelector("#clock-time").textContent = new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: !clockUses24Hour
+  }).format(now);
+  document.querySelector("#clock-date").textContent = new Intl.DateTimeFormat(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric"
+  }).format(now);
+  const timeZoneName = new Intl.DateTimeFormat(undefined, { timeZoneName: "short" })
+    .formatToParts(now)
+    .find((part) => part.type === "timeZoneName")?.value;
+  document.querySelector("#clock-zone").textContent =
+    `${Intl.DateTimeFormat().resolvedOptions().timeZone}${timeZoneName ? ` · ${timeZoneName}` : ""}`;
+  const formatToggle = document.querySelector("#clock-format-toggle");
+  formatToggle.textContent = clockUses24Hour ? "12H" : "24H";
+  formatToggle.setAttribute("aria-pressed", String(clockUses24Hour));
+  formatToggle.setAttribute("aria-label", `Switch to ${clockUses24Hour ? "12-hour" : "24-hour"} time`);
+}
+
 function updateViewLabels() {
   const labels = {
     today: ["Today's tasks", "Tasks with a deadline today"],
@@ -888,6 +1027,7 @@ function render() {
     button.setAttribute("aria-pressed", String(selected));
   });
   updateProgress();
+  renderDashboard();
   updateEmptyState(visibleTasks);
 }
 
@@ -1427,6 +1567,48 @@ document.querySelector("#today-label").textContent = new Intl.DateTimeFormat(und
   month: "short",
   day: "numeric"
 }).format(new Date());
+
+try {
+  clockUses24Hour = localStorage.getItem(CLOCK_FORMAT_KEY) === "24";
+} catch (error) {
+  console.warn("Saved clock format could not be loaded:", error);
+}
+updateLiveClock();
+window.setInterval(updateLiveClock, 1000);
+
+document.querySelector("#clock-format-toggle").addEventListener("click", () => {
+  clockUses24Hour = !clockUses24Hour;
+  updateLiveClock();
+  try {
+    localStorage.setItem(CLOCK_FORMAT_KEY, clockUses24Hour ? "24" : "12");
+  } catch (error) {
+    console.error("Clock format preference could not be saved:", error);
+    showToast("Clock format changed, but couldn't save your preference.");
+  }
+});
+
+document.querySelector("#upcoming-preview-list").addEventListener("click", (event) => {
+  const button = event.target instanceof Element ? event.target.closest("button[data-task-id]") : null;
+  if (!button) return;
+  const task = tasks.find((entry) => entry.id === button.dataset.taskId);
+  if (task) openTaskEditor(task);
+});
+
+const clockPanel = document.querySelector("#clock-panel");
+clockPanel.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const bounds = clockPanel.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width;
+  const y = (event.clientY - bounds.top) / bounds.height;
+  clockPanel.style.setProperty("--clock-tilt-x", `${(0.5 - y) * 5}deg`);
+  clockPanel.style.setProperty("--clock-tilt-y", `${(x - 0.5) * 5}deg`);
+  clockPanel.style.setProperty("--clock-glow-x", `${x * 100}%`);
+  clockPanel.style.setProperty("--clock-glow-y", `${y * 100}%`);
+});
+clockPanel.addEventListener("pointerleave", () => {
+  clockPanel.style.removeProperty("--clock-tilt-x");
+  clockPanel.style.removeProperty("--clock-tilt-y");
+});
 
 function setThemePreference(nextTheme) {
   applyTheme(nextTheme);

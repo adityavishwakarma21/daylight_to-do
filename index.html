@@ -137,13 +137,7 @@
             <div>
               <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL SPACE</p>
               <h1 id="page-title">Make today <span>count.</span></h1>
-              <p class="welcome-copy">One step at a time. You've got this.</p>
-            </div>
-            <div class="date-illustration" aria-hidden="true">
-              <span class="sun-orbit"></span>
-              <span class="sun-core"></span>
-              <span class="sun-ray ray-one"></span><span class="sun-ray ray-two"></span>
-              <span class="sun-ray ray-three"></span><span class="sun-ray ray-four"></span>
+              <p class="welcome-copy" id="welcome-copy">One step at a time. You've got this.</p>
             </div>
           </section>
 
@@ -179,6 +173,66 @@
               <span class="stat-icon" aria-hidden="true">✦</span>
               <div><strong id="stat-month-done">0</strong><span>Done this month</span></div>
             </article>
+          </section>
+
+          <section class="dashboard-grid" id="dashboard-grid" aria-label="Productivity dashboard">
+            <section class="dashboard-panel weekly-panel" aria-labelledby="weekly-heading">
+              <div class="dashboard-panel-heading">
+                <div>
+                  <p class="dashboard-kicker">YOUR RHYTHM</p>
+                  <h2 id="weekly-heading">This week at a glance</h2>
+                </div>
+                <span class="dashboard-period">Last 7 days</span>
+              </div>
+              <div class="week-chart" id="week-chart" role="img" aria-label="Task activity over the last seven days"></div>
+              <div class="chart-legend" aria-hidden="true">
+                <span><i class="legend-due"></i> Planned</span>
+                <span><i class="legend-done"></i> Completed</span>
+                <strong id="week-summary">Keep your momentum going</strong>
+              </div>
+            </section>
+
+            <div class="dashboard-side-stack">
+              <section class="dashboard-panel clock-panel" id="clock-panel" aria-label="Live local clock">
+              <div class="clock-panel-heading">
+                <div><p class="dashboard-kicker">YOUR LOCAL TIME</p><h2>Right now</h2></div>
+                <span class="clock-live"><span></span> LIVE</span>
+              </div>
+              <div class="clock-stage" aria-hidden="true">
+                <span class="clock-halo"></span>
+                <div class="clock-orbit clock-orbit-one"></div>
+                <div class="clock-orbit clock-orbit-two"></div>
+                <svg class="clock-face" viewBox="0 0 120 120">
+                  <circle class="clock-face-shadow" cx="60" cy="60" r="52" />
+                  <circle class="clock-face-ring" cx="60" cy="60" r="48" />
+                  <path class="clock-tick" d="M60 19v5m0 72v5M19 60h5m72 0h5" />
+                  <circle class="clock-hour-dot" cx="60" cy="31" r="2" />
+                  <circle class="clock-hour-dot" cx="89" cy="60" r="2" />
+                  <circle class="clock-hour-dot" cx="60" cy="89" r="2" />
+                  <circle class="clock-hour-dot" cx="31" cy="60" r="2" />
+                  <g id="clock-hour-hand"><path d="M60 60V39" /></g>
+                  <g id="clock-minute-hand"><path d="M60 60V26" /></g>
+                  <g id="clock-second-hand"><path d="M60 65V20" /></g>
+                  <circle class="clock-pin" cx="60" cy="60" r="3.5" />
+                </svg>
+                <span class="clock-orbit-point" aria-hidden="true"></span>
+              </div>
+              <div class="clock-readout">
+                <time id="clock-time" aria-live="off">--:--:--</time>
+                <button id="clock-format-toggle" class="clock-format-toggle" type="button" aria-label="Switch to 24-hour time">24H</button>
+              </div>
+              <p class="clock-date" id="clock-date"></p>
+              <p class="clock-zone" id="clock-zone"></p>
+              </section>
+
+              <section class="dashboard-panel upcoming-panel" aria-labelledby="up-next-heading">
+              <div class="dashboard-panel-heading">
+                <div><p class="dashboard-kicker">ON YOUR HORIZON</p><h2 id="up-next-heading">Coming up</h2></div>
+                <span class="upcoming-count" id="upcoming-preview-count">0 tasks</span>
+              </div>
+              <div class="upcoming-preview-list" id="upcoming-preview-list"></div>
+              </section>
+            </div>
           </section>
 
           <section class="task-section" aria-labelledby="task-heading">
