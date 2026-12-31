@@ -1128,12 +1128,44 @@ taskForm.addEventListener("submit", async (event) => {
   taskInput.focus();
 });
 
+const mobileNavToggle = document.querySelector("#mobile-nav-toggle");
+const mobileNavClose = document.querySelector("#mobile-nav-close");
+const mobileNavBackdrop = document.querySelector("#mobile-nav-backdrop");
+const mainPanel = document.querySelector(".main-panel");
+const mobileViewport = window.matchMedia("(max-width: 760px)");
+
+function setMobileNavigationOpen(isOpen, restoreFocus = false) {
+  const shouldOpen = isOpen && mobileViewport.matches;
+  document.body.classList.toggle("mobile-nav-open", shouldOpen);
+  mobileNavToggle.setAttribute("aria-expanded", String(shouldOpen));
+  mobileNavBackdrop.hidden = !shouldOpen;
+  mainPanel.inert = shouldOpen;
+
+  if (shouldOpen) mobileNavClose.focus();
+  else if (restoreFocus && mobileViewport.matches) mobileNavToggle.focus();
+}
+
+mobileNavToggle.addEventListener("click", () => setMobileNavigationOpen(true));
+mobileNavClose.addEventListener("click", () => setMobileNavigationOpen(false, true));
+mobileNavBackdrop.addEventListener("click", () => setMobileNavigationOpen(false, true));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && document.body.classList.contains("mobile-nav-open")) {
+    setMobileNavigationOpen(false, true);
+  }
+});
+window.addEventListener("resize", () => {
+  if (!mobileViewport.matches) setMobileNavigationOpen(false);
+});
+
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
     activeFilter = button.dataset.filter;
     selectedTaskIds.clear();
     if (activeFilter === "calendar") taskDue.value = calendarSelectedDate;
     render();
+    if (document.body.classList.contains("mobile-nav-open")) {
+      setMobileNavigationOpen(false, true);
+    }
   });
 });
 

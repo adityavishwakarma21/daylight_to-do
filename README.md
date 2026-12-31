@@ -69,6 +69,8 @@ and built-in wallpaper gradients. You can also upload a JPG, PNG, WebP, or GIF
 up to 10 MB. Custom wallpaper files are stored in this browser's IndexedDB and
 are not uploaded to Firebase or synced to other devices. Use **Remove wallpaper**
 to clear the local image.
+On phones, use the menu button to open the slide-in navigation drawer for task
+filters, theme controls, appearance settings, and account options.
 
 ## GitHub Pages deployment
 
